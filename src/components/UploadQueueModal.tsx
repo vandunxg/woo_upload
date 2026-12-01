@@ -1,7 +1,14 @@
 import { useEffect, useMemo } from "react";
 import { Modal, ModalBody, ModalContent, ModalHeader } from "@heroui/modal";
 import { Button } from "@heroui/button";
-import { AlertCircle, Clock, Loader2, RotateCcw, Trash2 } from "lucide-react";
+import {
+  AlertCircle,
+  Clock,
+  Loader2,
+  PencilLine,
+  RotateCcw,
+  Trash2,
+} from "lucide-react";
 
 import {
   MAX_CONCURRENCY,
@@ -15,10 +22,15 @@ type UploadQueueModalProps = {
   onClose: () => void;
 };
 
-const useJobThumbnail = (file: File) => {
-  const url = useMemo(() => URL.createObjectURL(file), [file]);
+const useJobThumbnail = (file: File | null) => {
+  const url = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
 
-  useEffect(() => () => URL.revokeObjectURL(url), [url]);
+  useEffect(
+    () => () => {
+      if (url) URL.revokeObjectURL(url);
+    },
+    [url],
+  );
 
   return url;
 };
@@ -30,13 +42,26 @@ const JobRow = ({ job }: { job: UploadJob }) => {
 
   return (
     <li className="flex items-start gap-3 border-b px-1 py-2.5 last:border-b-0">
-      <img
-        alt=""
-        className="size-10 shrink-0 rounded border object-cover"
-        src={thumb}
-      />
+      {thumb ? (
+        <img
+          alt=""
+          className="size-10 shrink-0 rounded border object-cover"
+          src={thumb}
+        />
+      ) : (
+        <div className="flex size-10 shrink-0 items-center justify-center rounded border bg-default-100 text-muted-foreground">
+          <PencilLine className="size-4" />
+        </div>
+      )}
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">{job.title}</p>
+        <p className="flex items-center gap-1.5 text-sm font-medium">
+          {job.kind === "update" && (
+            <span className="shrink-0 rounded bg-amber-100 px-1.5 text-[10px] font-semibold uppercase leading-4 text-amber-700">
+              Update
+            </span>
+          )}
+          <span className="truncate">{job.title}</span>
+        </p>
         <p className="truncate text-xs text-muted-foreground">{job.siteName}</p>
         {job.status === "running" && (
           <p className="mt-0.5 flex items-center gap-1.5 text-xs text-primary">

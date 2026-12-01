@@ -25,6 +25,10 @@ const extensionFromMime = (mime: string) => {
 
 const UploadCard = () => {
   const { image, setField } = usePostStore();
+  // Edit mode: the product's current image, shown until it is replaced.
+  const currentImageSrc = usePostStore(
+    (state) => state.editing?.imageSrc ?? null,
+  );
   const [preview, setPreview] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [justPasted, setJustPasted] = useState(false);
@@ -149,10 +153,24 @@ const UploadCard = () => {
     setError(null);
   };
 
+  const displaySrc = (image && preview) || currentImageSrc;
+  const isReplacingCurrent = !!image && !!currentImageSrc;
+
   return (
     <Card className="w-full" shadow="sm">
-      <CardHeader>
+      <CardHeader className="flex items-center justify-between gap-2">
         <h3 className="text-lg font-semibold">Image</h3>
+        {currentImageSrc && (
+          <span
+            className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+              isReplacingCurrent
+                ? "bg-amber-100 text-amber-700"
+                : "bg-default-100 text-muted-foreground"
+            }`}
+          >
+            {isReplacingCurrent ? "New image, will replace" : "Current image"}
+          </span>
+        )}
       </CardHeader>
       <CardBody className="space-y-3">
         <div
@@ -173,9 +191,9 @@ const UploadCard = () => {
         >
           {/* Both layers are absolute so old and new crossfade in place. */}
           <AnimatePresence initial={false}>
-            {image && preview ? (
+            {displaySrc ? (
               <motion.div
-                key={preview}
+                key={displaySrc}
                 animate={{ opacity: 1, scale: 1 }}
                 className="absolute inset-0 flex items-center justify-center bg-default-100/40 p-3"
                 exit={{ opacity: 0, scale: 1.02 }}
@@ -185,7 +203,7 @@ const UploadCard = () => {
                 <Image
                   alt="Preview"
                   className="h-full w-full rounded-lg object-contain"
-                  src={preview}
+                  src={displaySrc}
                 />
               </motion.div>
             ) : (
@@ -230,7 +248,7 @@ const UploadCard = () => {
             variant="bordered"
             onPress={() => inputRef.current?.click()}
           >
-            {image ? "Replace Image" : "Choose File"}
+            {displaySrc ? "Replace Image" : "Choose File"}
           </Button>
 
           {image && (
@@ -240,7 +258,7 @@ const UploadCard = () => {
               variant="light"
               onPress={removeImage}
             >
-              Remove
+              {isReplacingCurrent ? "Keep current" : "Remove"}
             </Button>
           )}
         </div>

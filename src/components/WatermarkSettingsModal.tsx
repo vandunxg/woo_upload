@@ -15,6 +15,8 @@ import { Image } from "@heroui/image";
 import { Input } from "@heroui/input";
 import { Trash2 } from "lucide-react";
 
+import { AppMode, useAppModeStore } from "@/store/appModeStore";
+import { usePostStore } from "@/store/postStore";
 import { useWatermarkSettingsStore } from "@/store/watermarkSettingsStore";
 import { useBackgroundSettingsStore } from "@/store/backgroundSettingsStore";
 import { ImageSettingsPreview } from "@/components/ImageSettingsPreview";
@@ -44,6 +46,19 @@ const POSITION_LABELS: Record<WatermarkPosition, string> = {
   "bottom-center": "Bottom Center",
   "bottom-right": "Bottom Right",
 };
+
+const MODE_OPTIONS: Array<{ value: AppMode; label: string; hint: string }> = [
+  {
+    value: "create",
+    label: "Post new product",
+    hint: "Paste JSON + image to create a new product.",
+  },
+  {
+    value: "edit",
+    label: "Edit product",
+    hint: "Paste a product link to fetch it, then update only what you changed.",
+  },
+];
 
 const MIN_BACKGROUND_SIZE = 100;
 const MAX_BACKGROUND_SIZE = 5000;
@@ -77,7 +92,21 @@ export const WatermarkSettingsModal = ({
     setPosition,
   } = useWatermarkSettingsStore();
   const background = useBackgroundSettingsStore();
+  const mode = useAppModeStore((state) => state.mode);
+  const setMode = useAppModeStore((state) => state.setMode);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const handleModeChange = (next: AppMode) => {
+    if (next === mode) return;
+
+    setMode(next);
+    // The two modes don't share a form: start clean.
+    usePostStore.getState().reset();
+    pushNotification(
+      next === "edit" ? "Switched to edit mode" : "Switched to post mode",
+      "default",
+    );
+  };
 
   const handleLogoUpload = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -102,8 +131,31 @@ export const WatermarkSettingsModal = ({
   return (
     <Modal isOpen={isOpen} scrollBehavior="inside" size="3xl" onClose={onClose}>
       <ModalContent>
-        <ModalHeader>Image Settings</ModalHeader>
+        <ModalHeader>Settings</ModalHeader>
         <ModalBody className="pb-6">
+          <div className="space-y-2">
+            <h4 className="text-sm font-semibold">Mode</h4>
+            <div className="grid grid-cols-2 gap-2">
+              {MODE_OPTIONS.map((option) => (
+                <Button
+                  key={option.value}
+                  color={mode === option.value ? "primary" : "default"}
+                  size="sm"
+                  variant={mode === option.value ? "solid" : "bordered"}
+                  onPress={() => handleModeChange(option.value)}
+                >
+                  {option.label}
+                </Button>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {MODE_OPTIONS.find((option) => option.value === mode)?.hint}
+            </p>
+          </div>
+
+          <Divider />
+
+          <h4 className="text-sm font-semibold">Image</h4>
           <div className="grid gap-6 md:grid-cols-2">
             <div className="flex flex-col gap-4">
               <div className="flex items-center justify-between">
