@@ -233,7 +233,6 @@ export default function IndexPage() {
       productId: editing.productId,
       changes,
       image,
-      galleryImageIds: editing.imageIds.slice(1),
       watermark: pickWatermarkSettings(),
       background: pickBackgroundSettings(),
     });

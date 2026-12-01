@@ -31,8 +31,7 @@ export type EditingProduct = {
   permalink: string;
   status: string;
   original: ProductSnapshot;
-  // All current product images, the featured one first.
-  imageIds: number[];
+  // The product's current thumbnail, shown until a new image replaces it.
   imageSrc: string | null;
 };
 

@@ -47,10 +47,9 @@ export type UpdateUploadJob = UploadJobBase & {
   productId: number;
   changes: ProductChanges;
   // Only set when the image was replaced; otherwise the product keeps its
-  // images untouched (and is never watermarked twice).
+  // images untouched (and is never watermarked twice). A product has a single
+  // image, so the new one replaces every image it had.
   image: File | null;
-  // Gallery images kept after the replaced featured image.
-  galleryImageIds: number[];
 };
 
 export type UploadJob = CreateUploadJob | UpdateUploadJob;
@@ -133,11 +132,7 @@ export const useUploadQueueStore = create<UploadQueueState>()(
               categories: categoryIds?.map((categoryId) => ({
                 id: categoryId,
               })),
-              images: imageId
-                ? [imageId, ...job.galleryImageIds].map((imgId) => ({
-                    id: imgId,
-                  }))
-                : undefined,
+              images: imageId ? [{ id: imageId }] : undefined,
             });
           } else {
             patchJob(id, { step: "Creating product" });

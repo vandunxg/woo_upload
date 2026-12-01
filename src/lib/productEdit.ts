@@ -100,8 +100,6 @@ export const toEditingProduct = (
   siteId: string,
   product: WooProduct,
 ): EditingProduct => {
-  const images = product.images ?? [];
-
   return {
     siteId,
     productId: product.id,
@@ -113,8 +111,7 @@ export const toEditingProduct = (
       description: product.description ?? "",
       categories: (product.categories ?? []).map((category) => category.id),
     },
-    imageIds: images.map((image) => image.id),
-    imageSrc: images[0]?.src ?? null,
+    imageSrc: product.images?.[0]?.src ?? null,
   };
 };
 
